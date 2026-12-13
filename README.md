@@ -1,80 +1,113 @@
-<p align="center">
-  <img src="assets/banner.svg" alt="SmartLiva: reading support for liver ultrasound" width="100%">
-</p>
+<div align="center">
 
-<p align="center">
-  <img alt="Status: research prototype" src="https://img.shields.io/badge/status-research%20prototype-0B4FA8?style=flat-square">
-  <img alt="Not a diagnostic device" src="https://img.shields.io/badge/not%20a-diagnostic%20device-7A1F3D?style=flat-square">
-  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
-  <img alt="React 19" src="https://img.shields.io/badge/React%2019-20232A?style=flat-square&logo=react">
-  <img alt="Thai interface" src="https://img.shields.io/badge/interface-ไทย-12806A?style=flat-square">
-</p>
+<img src="assets/logo.png" alt="SmartLiva logo: a liver under an ultrasound beam" height="96">
 
-<p align="center">
-  Give it one B-mode image. It outlines the liver, reads fibrosis risk, fat and focal lesions,<br>
-  and drafts a report that a physician corrects and confirms.
-</p>
+# SmartLiva
 
-<p align="center">
-  <sub>ช่วยแพทย์อ่านภาพอัลตราซาวด์ตับ ผลทุกข้อต้องให้แพทย์ตรวจและยืนยัน</sub>
-</p>
+### Liver ultrasound reading from one image to a report the physician confirms
+
+*The system drafts. The physician decides.*
+
+![Research use only](https://img.shields.io/badge/research%20use%20only-not%20a%20diagnostic%20device-0B4FA8)
+![React 19](https://img.shields.io/badge/React-19-20232a?logo=react)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-models-EE4C2C?logo=pytorch&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+
+KMUTT
+
+<img src="assets/review.png" alt="SmartLiva review screen: the scan with outlines on the left, findings with agree and correct buttons on the right" width="860">
+
+</div>
 
 > [!IMPORTANT]
-> SmartLiva is a research prototype for decision support. It does not diagnose, and it has not been through a clinical study.
-> The screenshots below use **computer-drawn scans, not patient images**, so the findings in them mean nothing clinically.
+> **Real:** the workflow from image to confirmed report, the organ check, the liver outline, the readers and the physician's corrections.
+>
+> **Demo:** the scans on this page are drawn by computer. They are not patient images, so the findings on them mean nothing clinically. SmartLiva is not a diagnostic device and has not been through a clinical study.
+
+## Contents
+
+[Why it matters](#why-it-matters) · [Workflow](#workflow) · [Screens](#screens) · [Architecture](#architecture) · [Real vs demo](#real-vs-demo) · [Results](#results) · [Limits](#limits) · [Team](#team) · [Image credits](#image-credits) · [License](#license)
+
+## Why it matters
+
+Liver stiffness is usually measured with a dedicated device such as FibroScan. An ordinary B-mode ultrasound image needs no extra equipment. SmartLiva studies how much can be read from that one image, and puts every reading in front of a physician before it becomes a result.
+
+## Workflow
+
+| Step | What happens | Status |
+|---|---|---|
+| Image | One B-mode image is added as JPG, PNG or DICOM | Working for JPG and PNG. DICOM not tested yet |
+| Organ check | An image that is not a liver scan is stopped | Working |
+| Liver outline | The liver is outlined on the image | Working |
+| Fibrosis | A low, medium or high risk group is given | Working. Not a fibrosis stage |
+| Liver fat | A grade from S0 to S3 is suggested | Experimental. Accuracy not measured |
+| Focal lesions | Suspected lesions are marked | Working |
+| Fluke and bile duct cancer risk | A score is computed from history and blood results | Rule-based, not read from the image |
+| Review | The physician agrees with or corrects each finding | Working. Required before saving |
+| Report | A draft is written for the physician to edit | Working, from a template |
 
 ## Screens
 
-<img src="assets/upload.png" alt="Upload screen with an ultrasound sector showing a liver outline and a marked region" width="100%">
+The interface is in Thai. All scans are computer-drawn.
 
-<br>
+| Web | |
+|---|---|
+| ![Upload](assets/upload.png)<br>Add an image | ![Reading](assets/reading.png)<br>The image is checked and read step by step |
 
-<img src="assets/review.png" alt="Review screen: the scan with outlines on the left, each reader's finding with agree and correct buttons on the right" width="100%">
-
-Each finding sits next to what is known about how well that reader performs. Nothing is saved as a result until the physician has agreed with it or corrected it.
-
-## How it works
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[Ultrasound image<br>JPG, PNG, DICOM] --> B{Image quality<br>and organ check}
-  B -- not a liver scan --> X[Stop]
-  B -- liver --> C[Liver outline]
-  C --> D[Fibrosis risk]
-  C --> E[Liver fat]
-  C --> F[Focal lesions]
-  H[Patient history<br>and blood results] --> G[Fluke and bile duct<br>cancer risk score]
-  D & E & F & G --> R[Draft report]
-  R --> P[Physician corrects<br>and confirms]
+  IMG["Ultrasound image"] --> WEB["Web app"]
+  WEB --> API["FastAPI"]
+  API --> GATE{"Quality and<br/>organ check"}
+  GATE -- not a liver scan --> STOP["Stop"]
+  GATE -- liver --> OUT["Liver outline"]
+  OUT --> FIB["Fibrosis risk"]
+  OUT --> FAT["Liver fat"]
+  OUT --> LES["Focal lesions"]
+  HX["History and<br/>blood results"] --> FLUKE["Fluke risk score"]
+  FIB & FAT & LES & FLUKE --> REV["Physician review"]
+  REV --> REP["Report"]
 ```
 
-- **The organ check comes first.** An image that is not judged to be liver ultrasound goes no further.
-- **No answer is better than a guess.** When a reader cannot run, the screen says so instead of filling in "normal".
-- **The draft report is written from a template.** A local MedGemma 2 writer is supported as an option, but has not been tested with the real model.
+## Real vs demo
 
-## What has been measured
+| Item | Real | Demo or simulated |
+|---|---|---|
+| Upload, reading, review, report | Working software | |
+| Findings on screen | Output of the real models | Run on a drawn scan on this page |
+| A reader that cannot answer | The screen says "not assessed" and never fills in a normal result | |
+| Report draft | Written from a template | A local MedGemma 2 writer is supported, but not tested with the real model |
 
-Internal results on retrospective data. None of them comes from an external site or a prospective study.
+## Results
 
-| Part | Result | Read it with |
-| :-- | :-- | :-- |
-| Organ check, 10 classes | accuracy 0.989 | internal test images |
-| Liver outline | Dice 0.93 | on data from the same source as training, so expect less on other machines |
-| Fibrosis F2 or higher, against FibroScan | AUROC 0.72 (95% CI 0.69 to 0.79) | cross-validated, 730 exams from 528 patients. A simple texture baseline reaches 0.69 |
-| Focal lesion detection | recall 0.61, mAP@50 0.68 | measured on the validation set used to pick the model, which holds images similar to training ones, so this is likely optimistic |
-| Liver fat | experimental | the grade shown on screen has not been measured for accuracy |
-| Fluke and bile duct cancer risk | rule-based score | from history and blood results, not from the image |
+Internal results on retrospective data. None of them is a clinical performance claim.
 
-## Not done yet
+| Result | Number | Read it with |
+|---|---|---|
+| Organ check, 10 classes | accuracy 0.989 | Internal test images |
+| Liver outline | Dice 0.93 | Same source as the training data, so expect less on other machines |
+| Fibrosis F2 or higher, against FibroScan | AUROC 0.72 (95% CI 0.69 to 0.79) | Cross-validated, 730 exams from 528 patients. A simple texture baseline reaches 0.69 |
+| Focal lesion detection | recall 0.61, mAP50 0.68 | Validation set used to pick the model, so likely optimistic |
+| Liver fat | not measured | The grade on screen is experimental |
 
-- A clinical study comparing it with physicians
-- Testing on other hospitals and scanners
-- Calibration for a specific ultrasound machine
-- A liver fat grade whose accuracy has been measured
+## Limits
 
-## About
+- It has not been compared with physicians in a clinical study.
+- It has not been tested prospectively on other hospitals and scanners.
+- The fibrosis reader gives a risk group and misses many advanced cases.
+- It reads one image at a time, while a real exam uses many views.
 
-A team research project at the SmartMed lab, King Mongkut's University of Technology Thonburi (KMUTT). This page is a showcase: source code, model weights and patient data are not public.
+## Team
 
-All rights reserved.
+A team project at King Mongkut's University of Technology Thonburi (KMUTT).
+
+## Image credits
+
+All scans on this page were drawn by computer for this demo.
+
+## License
+
+All rights reserved. This page is a showcase: the source code, model weights and patient data are not public.
