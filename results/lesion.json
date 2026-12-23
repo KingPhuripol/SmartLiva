@@ -1,0 +1,303 @@
+{
+ "model": "RF-DETR-S, 8-bit weights",
+ "classes": [
+  "FFC",
+  "FFS",
+  "HCC",
+  "Cyst",
+  "Hemangioma",
+  "Dysplastic",
+  "CCA"
+ ],
+ "cutoff": 0.15309132635593414,
+ "input": "RGB, resized to 512x512 (bilinear), 0..1, ImageNet mean and std",
+ "cutoff_rule": "80% of tuning images without a lesion stay clear",
+ "split": {
+  "train": 15346,
+  "tuning": 1500,
+  "locked_test": 2500,
+  "rule": "images with 64-pixel correlation >= 0.85 stay in one part",
+  "test_list_sha256": "815762a3e8e39c2b"
+ },
+ "locked_test": {
+  "images": 2500,
+  "with_lesion": 949,
+  "cutoff": 0.15309132635593414,
+  "mAP50": 0.504,
+  "AP50_by_class": {
+   "FFC": 0.44,
+   "FFS": 0.62,
+   "HCC": 0.55,
+   "Cyst": 0.67,
+   "Hemangioma": 0.57,
+   "Dysplastic": 0.39,
+   "CCA": 0.28
+  },
+  "auroc": [
+   0.92,
+   0.909,
+   0.932
+  ],
+  "image_sens": [
+   0.89,
+   0.87,
+   0.91
+  ],
+  "image_spec": [
+   0.769,
+   0.75,
+   0.79
+  ],
+  "located": [
+   0.692,
+   0.661,
+   0.725
+  ],
+  "located_right_type": [
+   0.665,
+   0.634,
+   0.7
+  ],
+  "located_by_class": {
+   "FFC": [
+    0.656,
+    0.544,
+    0.778
+   ],
+   "FFS": [
+    0.764,
+    0.704,
+    0.822
+   ],
+   "HCC": [
+    0.651,
+    0.552,
+    0.749
+   ],
+   "Cyst": [
+    0.75,
+    0.685,
+    0.811
+   ],
+   "Hemangioma": [
+    0.671,
+    0.606,
+    0.729
+   ],
+   "Dysplastic": [
+    0.554,
+    0.428,
+    0.684
+   ],
+   "CCA": [
+    0.642,
+    0.538,
+    0.77
+   ]
+  },
+  "right_type_by_class": {
+   "FFC": [
+    0.607,
+    0.492,
+    0.73
+   ],
+   "FFS": [
+    0.749,
+    0.688,
+    0.809
+   ],
+   "HCC": [
+    0.606,
+    0.508,
+    0.699
+   ],
+   "Cyst": [
+    0.747,
+    0.68,
+    0.807
+   ],
+   "Hemangioma": [
+    0.611,
+    0.541,
+    0.672
+   ],
+   "Dysplastic": [
+    0.536,
+    0.412,
+    0.667
+   ],
+   "CCA": [
+    0.636,
+    0.533,
+    0.762
+   ]
+  },
+  "false_boxes_per_normal_image": 0.4
+ },
+ "tuning": {
+  "images": 1500,
+  "with_lesion": 599,
+  "cutoff": 0.15309132635593414,
+  "mAP50": 0.452,
+  "AP50_by_class": {
+   "FFC": 0.44,
+   "FFS": 0.43,
+   "HCC": 0.55,
+   "Cyst": 0.61,
+   "Hemangioma": 0.5,
+   "Dysplastic": 0.34,
+   "CCA": 0.3
+  },
+  "auroc": [
+   0.919,
+   0.904,
+   0.933
+  ],
+  "image_sens": [
+   0.876,
+   0.849,
+   0.902
+  ],
+  "image_spec": [
+   0.799,
+   0.77,
+   0.825
+  ],
+  "located": [
+   0.618,
+   0.575,
+   0.654
+  ],
+  "located_right_type": [
+   0.587,
+   0.545,
+   0.624
+  ],
+  "located_by_class": {
+   "FFC": [
+    0.532,
+    0.42,
+    0.64
+   ],
+   "FFS": [
+    0.586,
+    0.509,
+    0.667
+   ],
+   "HCC": [
+    0.674,
+    0.593,
+    0.752
+   ],
+   "Cyst": [
+    0.683,
+    0.6,
+    0.758
+   ],
+   "Hemangioma": [
+    0.605,
+    0.508,
+    0.702
+   ],
+   "Dysplastic": [
+    0.667,
+    0.444,
+    0.857
+   ],
+   "CCA": [
+    0.562,
+    0.323,
+    0.726
+   ]
+  },
+  "right_type_by_class": {
+   "FFC": [
+    0.532,
+    0.42,
+    0.64
+   ],
+   "FFS": [
+    0.58,
+    0.504,
+    0.66
+   ],
+   "HCC": [
+    0.618,
+    0.527,
+    0.695
+   ],
+   "Cyst": [
+    0.635,
+    0.555,
+    0.715
+   ],
+   "Hemangioma": [
+    0.579,
+    0.481,
+    0.676
+   ],
+   "Dysplastic": [
+    0.542,
+    0.32,
+    0.75
+   ],
+   "CCA": [
+    0.55,
+    0.286,
+    0.725
+   ]
+  },
+  "false_boxes_per_normal_image": 0.32
+ },
+ "agreement_on_300_tuning_images": {
+  "int8_vs_fp32": {
+   "same_answer": 0.96,
+   "median_score_gap": 0.00787365436553955
+  },
+  "fp32_vs_pytorch": {
+   "same_answer": 0.95,
+   "median_score_gap": 0.00662270188331604
+  }
+ },
+ "notes": "Intervals are 95% bootstrap over images. No patient IDs in either dataset, so a patient may be in both training and the locked test.",
+ "other_hospital": {
+  "source": "Xu et al., Zenodo 7272660, not used for training or tuning",
+  "images": {
+   "Normal": 100,
+   "Benign": 200,
+   "Malignant": 435
+  },
+  "cutoff": 0.15309132635593414,
+  "auroc": [
+   0.868,
+   0.836,
+   0.9
+  ],
+  "image_sens": [
+   0.86,
+   0.834,
+   0.885
+  ],
+  "image_spec": [
+   0.68,
+   0.585,
+   0.769
+  ],
+  "malignant_flagged": [
+   0.887,
+   0.858,
+   0.917
+  ],
+  "malignant_called_HCC_or_CCA": [
+   0.685,
+   0.639,
+   0.73
+  ],
+  "benign_called_HCC_or_CCA": [
+   0.25,
+   0.196,
+   0.309
+  ]
+ },
+ "source": "Partner hospitals in Thailand, names withheld at their request"
+}

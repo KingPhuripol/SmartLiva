@@ -1,0 +1,279 @@
+@import '@fontsource-variable/anuphan/index.css';
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   SmartLiva — design tokens.
+
+   TWO SURFACES, ONE VOCABULARY. Light is the default. The ultrasound
+   viewport re-points the SAME token names inside [data-surface='dark'],
+   so a component written once with `bg-card text-ink border-line` is
+   correct on both and needs no variant.
+
+   Why the viewport stays dark: ultrasound is a dark-field image. A white
+   surround raises the eye's adaptation level and crushes shadow detail,
+   which is why US consoles and PACS keep a dark ground around the pixels.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Anuphan Variable', 'Anuphan', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans);
+
+  /* Surfaces */
+  --color-page: #eff5f7;
+  --color-card: #ffffff;
+  --color-raised: #f8fbfc;
+  --color-sunken: #e3edf1;
+
+  /* Lines. `line` separates content; `line-strong` is for a border that is
+     the only thing indicating a control, and must clear 3:1 (WCAG 1.4.11). */
+  --color-line: #cfdde4;
+  --color-line-strong: #6f8799;
+
+  /* Ink. `ink-muted` is deliberately darker than a typical secondary grey:
+     a clinical screen has to be readable at a glance, not squinted at. */
+  --color-ink: #0a1f44;
+  --color-ink-muted: #4a6076;
+  --color-on-primary: #ffffff;
+  --color-on-accent: #061a3a;
+
+  /* Brand */
+  --color-primary: #0b4fa8;
+  --color-primary-hover: #083c82;
+  --color-medical: #0b4fa8;
+
+  /* Accent — fills, progress, active bars, focus. NEVER carries text:
+     white on #18AFC4 is 2.64:1. Use accent-ink where a glyph must read. */
+  --color-accent: #29b6f6;
+  --color-accent-ink: #0b6fa4;
+  --color-accent-tint: #e0f2fb;
+
+  /* Semantic: these four carry MEANING and must survive any repaint.
+     ai = machine-generated · verified = physician-confirmed
+     modified = physician-changed · alert = pathology */
+  --color-ai: #1f6fa8;
+  --color-ai-ink: #17578a;
+  --color-verified: #12806a;
+  --color-verified-ink: #0e6b58;
+  --color-modified: #f59e0b;
+  --color-modified-ink: #9a6206;
+  --color-high: #ea7c1f;
+  --color-high-ink: #a3510a;
+  --color-alert: #d92b4b;
+  --color-alert-ink: #c2183c;
+  --color-alert-tint: #fdeef1;
+
+  /* Identity: which agent produced a region. Deliberately NOT re-pointed on
+     the dark surface — an agent's hue must be identical on the image, on its
+     card and in the layer toggle. */
+  --color-agent-fibrosis: #a78bfa;
+  --color-agent-steatosis: #38bdf8;
+  --color-agent-lesion: #dd389d;
+  --color-agent-fluke: #fbbf24;
+  --color-source-segmentation: #34d399;
+  --color-source-physician: #f8fafc;
+
+  --shadow-card: 0 1px 2px rgb(18 59 93 / 0.06), 0 8px 24px -16px rgb(18 59 93 / 0.18);
+  --shadow-float: 0 2px 6px rgb(2 8 20 / 0.34), 0 18px 44px -22px rgb(2 8 20 / 0.7);
+  --shadow-btn: 0 1px 2px rgb(18 59 93 / 0.16);
+
+  --animate-scan: scan 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-trace: trace 1.8s 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes scan {
+    0% { top: 0%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  /* The liver outline draws itself once. */
+  @keyframes trace {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* The one dark region. Same token names, dark values. */
+[data-surface='dark'] {
+  --color-page: #050d1c;
+  --color-card: #0c1a30;
+  --color-raised: #13233d;
+  --color-sunken: #081326;
+  --color-line: #1f3350;
+  --color-line-strong: #6b7d8f;
+  --color-ink: #e6edf3;
+  --color-ink-muted: #93a4b5;
+  --color-on-primary: #ffffff;
+  --color-on-accent: #06101a;
+  --color-primary: #2778b0;
+  --color-primary-hover: #3a8cc4;
+  --color-medical: #4b9ad4;
+  --color-accent: #29b6f6;
+  --color-accent-ink: #67e8f9;
+  --color-accent-tint: #0c2a33;
+  --color-ai: #22d3ee;
+  --color-ai-ink: #67e8f9;
+  --color-verified: #10b981;
+  --color-verified-ink: #6ee7b7;
+  --color-modified: #f59e0b;
+  --color-modified-ink: #fcd34d;
+  --color-high: #fb923c;
+  --color-high-ink: #fdba74;
+  --color-alert: #f43f5e;
+  --color-alert-ink: #fda4af;
+  --color-alert-tint: #2a1119;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+
+  body {
+    margin: 0;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  /* Thai stacks vowels and tone marks above the line, so every step needs
+     more leading than a Latin-only scale would. */
+  h1, h2 { line-height: 1.35; }
+  p, li { line-height: 1.7; }
+
+  /* One typeface across the whole system. Figures still line up column-wise,
+     via tabular figures rather than by switching to a mono family — mono
+     numerals read as "terminal", which is the opposite of the intended tone. */
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 0;
+  }
+
+  dialog {
+    margin: auto;
+    border: 0;
+    padding: 0;
+    color: var(--color-ink);
+    background: var(--color-card);
+  }
+  dialog::backdrop { background: rgb(6 26 58 / 0.55); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-line-strong) 55%, transparent);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--color-line-strong) 80%, transparent);
+    background-clip: content-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; padding: 0 1.25rem; border-radius: 10px;
+    font-weight: 600; font-size: 1rem; cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .btn:disabled { cursor: not-allowed; opacity: 0.5; }
+  .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+  .btn-quiet { border: 1px solid var(--color-line-strong); background: transparent; color: var(--color-ink); }
+  .btn-quiet:hover:not(:disabled) { background: var(--color-sunken); }
+  .field {
+    width: 100%; min-height: 42px; padding: 0.4rem 0.75rem; border-radius: 8px;
+    border: 1px solid var(--color-line-strong); background: var(--color-card); color: var(--color-ink);
+  }
+
+  /* Flat card. Replaces .glass — a gradient plus an inset white bevel is a
+     dark-UI idiom that means nothing on white. */
+  .panel {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* The one panel that genuinely floats over the image, so it keeps a blur.
+     Only ever used inside the dark scope. */
+  .panel-float {
+    background: color-mix(in oklab, var(--color-card) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Content dissolves at the scroll boundary instead of being sliced mid-line.
+     Only where the column actually scrolls -- below lg the page scrolls instead
+     and a fade there would dim real content at rest. */
+  @media (min-width: 64rem) {
+    .scroll-fade {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+    }
+  }
+
+  /* A bar that sits above the content casts upward, not downward. */
+  .bar-top {
+    background: var(--color-card);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -1px 2px rgb(18 59 93 / 0.05), 0 -10px 22px -18px rgb(18 59 93 / 0.28);
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-line-strong);
+    outline: none;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--color-accent-ink);
+    border: 2px solid var(--color-card);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--color-accent-ink);
+    border: 2px solid var(--color-card);
+    cursor: pointer;
+  }
+}
+
+/* Print shows only the report sheet. */
+.print-sheet { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm; }
+  .no-print { display: none !important; }
+  .print-sheet { display: block; color: #0a1f44; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

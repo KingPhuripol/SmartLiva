@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="SmartLiva logo: a liver under an ultrasound beam" height="96">
+<img src="frontend/public/smartliva-logo.png" alt="SmartLiva logo: a liver under an ultrasound beam" height="96">
 
 # SmartLiva
 
@@ -16,22 +16,44 @@
 
 KMUTT
 
-<img src="assets/review.png" alt="SmartLiva review screen: the scan with outlines on the left, findings with agree and correct buttons on the right" width="860">
+<img src="docs/review.png" alt="SmartLiva review screen: the scan with outlines on the left, findings with agree and correct buttons on the right" width="860">
 
 </div>
 
 > [!IMPORTANT]
 > **Real:** the workflow from image to confirmed report, the organ check, the liver outline, the readers and the physician's corrections.
 >
-> **Demo:** the scans on this page are drawn by computer. They are not patient images, so the findings on them mean nothing clinically. SmartLiva is not a diagnostic device and has not been through a clinical study.
+> **Demo:** every scan in this repository is drawn by computer. None is a patient image, so the findings on them mean nothing clinically. SmartLiva is not a diagnostic device and has not been through a clinical study.
 
 ## Contents
 
-[Why it matters](#why-it-matters) · [Workflow](#workflow) · [Screens](#screens) · [Architecture](#architecture) · [Real vs demo](#real-vs-demo) · [Results](#results) · [Limits](#limits) · [Team](#team) · [Image credits](#image-credits) · [License](#license)
+[Why it matters](#why-it-matters) · [Run it](#run-it) · [Workflow](#workflow) · [Screens](#screens) · [Architecture](#architecture) · [Real vs demo](#real-vs-demo) · [Results](#results) · [Limits](#limits) · [Data](#data) · [Develop](#develop) · [Team](#team) · [Image credits](#image-credits) · [License](#license)
 
 ## Why it matters
 
 Liver stiffness is usually measured with a dedicated device such as FibroScan. An ordinary B-mode ultrasound image needs no extra equipment. SmartLiva studies how much can be read from that one image, and puts every reading in front of a physician before it becomes a result.
+
+## Run it
+
+Needs Python 3.10 or later and Node 22 or later. No graphics card is needed.
+
+The models (about 270 MB) are on Hugging Face at [Nano2527/SmartLiva](https://huggingface.co/Nano2527/SmartLiva). Request access on that page and wait for approval. Then get the code, sign in once and start the app:
+
+```bash
+git clone https://github.com/KingPhuripol/SmartLiva.git && cd SmartLiva
+```
+
+```bash
+pip install -U huggingface_hub && hf auth login
+```
+
+```bash
+scripts/run.sh
+```
+
+Open http://localhost:8000 and try a drawn scan, or add your own. If port 8000 is in use, run `scripts/run.sh --port 8010`. After the first run it works without internet, and images do not leave the machine.
+
+With Docker, download the models first: `scripts/get_models.sh && docker compose up --build`.
 
 ## Workflow
 
@@ -53,7 +75,7 @@ The interface is in Thai. All scans are computer-drawn.
 
 | Web | |
 |---|---|
-| ![Upload](assets/upload.png)<br>Add an image | ![Reading](assets/reading.png)<br>The image is checked and read step by step |
+| ![Upload](docs/upload.png)<br>Add an image | ![Reading](docs/reading.png)<br>The image is checked and read step by step |
 
 ## Architecture
 
@@ -83,7 +105,7 @@ flowchart LR
 
 ## Results
 
-Internal results on retrospective data. None of them is a clinical performance claim.
+Internal results on retrospective data. None of them is a clinical performance claim. [MODEL_CARD.md](MODEL_CARD.md) describes each model and where it fails, and [`results/`](results) has the full numbers.
 
 | Result | Number | Read it with |
 |---|---|---|
@@ -103,14 +125,36 @@ Internal results on retrospective data. None of them is a clinical performance c
 - The fibrosis reader gives a risk group and misses many advanced cases.
 - It reads one image at a time, while a real exam uses many views.
 
+## Data
+
+This repository holds no patient data: no scans, image lists or per-patient results. The lesion and fibrosis models were trained on images from partner hospitals in Thailand, whose names are withheld at their request. The known public datasets are credited in [MODEL_CARD.md](MODEL_CARD.md). The training data of the organ check and the liver outline is not documented.
+
+Reviews saved in the app, including the image, stay in `data/` on the machine running it.
+
+## Develop
+
+```bash
+python3 -m pytest
+cd frontend && npm run lint && npm run build
+```
+
+```text
+app.py                 starts the API and serves the web app
+backend/src/api        endpoints and the report template
+backend/src/workflow   organ gate and the four readers
+backend/src/models     image quality, liver outline, preprocessing
+frontend/src           screens (React)
+results/               measured numbers behind the tables above
+```
+
 ## Team
 
 A team project at King Mongkut's University of Technology Thonburi (KMUTT).
 
 ## Image credits
 
-All scans on this page were drawn by computer for this demo.
+All scans in this repository were drawn by computer for this demo.
 
 ## License
 
-All rights reserved. This page is a showcase: the source code, model weights and patient data are not public.
+All rights reserved for the code and the trained weights. RF-DETR is Apache-2.0. The fat model contains Meta's DINOv3 backbone, under the [DINOv3 License](licenses/DINOv3-LICENSE.md).

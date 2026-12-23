@@ -1,0 +1,9 @@
+data/
+weights/
+public/
+docs/
+github/
+**/node_modules/
+**/__pycache__/
+.env*
+.git/

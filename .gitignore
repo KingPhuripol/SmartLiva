@@ -1,0 +1,22 @@
+# Never commit patient data, saved reviews or model files
+data/
+weights/
+*.dcm
+*.dicom
+*.pt
+*.pth
+*.onnx
+*.npz
+*.csv
+*.zip
+.env*
+
+/public/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+github/
+.claude/

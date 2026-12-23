@@ -1,0 +1,9 @@
+services:
+  smartliva:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000" # this machine only: saved reviews hold patient images
+    volumes:
+      - ./weights:/app/weights:ro
+      - ./data:/app/data
