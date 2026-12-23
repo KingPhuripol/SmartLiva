@@ -38,7 +38,7 @@ Liver stiffness is usually measured with a dedicated device such as FibroScan. A
 | Step | What happens | Status |
 |---|---|---|
 | Image | One B-mode image is added as JPG, PNG or DICOM | Working. DICOM tested with a generated file, not with files from a scanner |
-| Organ check | An image that is not a liver scan is stopped | Working |
+| Organ check | An image that is not a liver scan is stopped | Reliable only on scanners it was trained on. The physician must confirm the organ |
 | Liver outline | The liver is outlined on the image | Working |
 | Fibrosis | A low, medium or high risk group is given | Working. Not a fibrosis stage |
 | Liver fat | Fat likely, or not likely | Experimental. No S0 to S3 grade |
@@ -87,7 +87,7 @@ Internal results on retrospective data. None of them is a clinical performance c
 
 | Result | Number | Read it with |
 |---|---|---|
-| Organ check, 10 classes | accuracy 0.989 | Internal test images |
+| Organ check, 10 classes | accuracy 0.989 | Scanners it was trained on. On new scanners it called 603 of 617 images liver in a check that it stops other organs |
 | Liver outline | Dice 0.93, and 0.89 on 100 images from another hospital | Expect less on other machines |
 | Fibrosis F2 or higher, against FibroScan | AUROC 0.72 (95% CI 0.69 to 0.79) | Cross-validated, 730 exams from 528 patients. A simple texture baseline reaches 0.69 |
 | Focal lesions, any or none | flags 89% of images with a lesion and leaves 77% of the others clear, AUROC 0.92 | 2,500 test images scored once. No patient IDs, so a patient may also be in the training data |
@@ -97,6 +97,7 @@ Internal results on retrospective data. None of them is a clinical performance c
 
 ## Limits
 
+- On a new scanner the organ check lets almost every image through, so a person must confirm that the image shows the liver.
 - It has not been compared with physicians in a clinical study.
 - It has not been tested prospectively on other hospitals and scanners.
 - The fibrosis reader gives a risk group and misses many advanced cases.
