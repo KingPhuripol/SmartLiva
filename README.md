@@ -11,7 +11,7 @@
 ![Research use only](https://img.shields.io/badge/research%20use%20only-not%20a%20diagnostic%20device-0B4FA8)
 ![React 19](https://img.shields.io/badge/React-19-20232a?logo=react)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-models-EE4C2C?logo=pytorch&logoColor=white)
+![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-on%20the%20CPU-005CED?logo=onnx&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 
 KMUTT
@@ -37,15 +37,15 @@ Liver stiffness is usually measured with a dedicated device such as FibroScan. A
 
 | Step | What happens | Status |
 |---|---|---|
-| Image | One B-mode image is added as JPG, PNG or DICOM | Working for JPG and PNG. DICOM not tested yet |
+| Image | One B-mode image is added as JPG, PNG or DICOM | Working. DICOM tested with a generated file, not with files from a scanner |
 | Organ check | An image that is not a liver scan is stopped | Working |
 | Liver outline | The liver is outlined on the image | Working |
 | Fibrosis | A low, medium or high risk group is given | Working. Not a fibrosis stage |
-| Liver fat | A grade from S0 to S3 is suggested | Experimental. Accuracy not measured |
+| Liver fat | Fat likely, or not likely | Experimental. No S0 to S3 grade |
 | Focal lesions | Suspected lesions are marked | Working |
 | Fluke and bile duct cancer risk | A score is computed from history and blood results | Rule-based, not read from the image |
 | Review | The physician agrees with or corrects each finding | Working. Required before saving |
-| Report | A draft is written for the physician to edit | Working, from a template |
+| Report | A draft is written for the physician to edit | Working, from a fixed template. No language model |
 
 ## Screens
 
@@ -65,7 +65,7 @@ flowchart LR
   GATE -- not a liver scan --> STOP["Stop"]
   GATE -- liver --> OUT["Liver outline"]
   OUT --> FIB["Fibrosis risk"]
-  OUT --> FAT["Liver fat"]
+  GATE -- liver --> FAT["Liver fat"]
   OUT --> LES["Focal lesions"]
   HX["History and<br/>blood results"] --> FLUKE["Fluke risk score"]
   FIB & FAT & LES & FLUKE --> REV["Physician review"]
@@ -79,7 +79,7 @@ flowchart LR
 | Upload, reading, review, report | Working software | |
 | Findings on screen | Output of the real models | Run on a drawn scan on this page |
 | A reader that cannot answer | The screen says "not assessed" and never fills in a normal result | |
-| Report draft | Written from a template | A local MedGemma 2 writer is supported, but not tested with the real model |
+| Where it runs | On one computer, on the CPU, without internet | |
 
 ## Results
 
@@ -88,10 +88,12 @@ Internal results on retrospective data. None of them is a clinical performance c
 | Result | Number | Read it with |
 |---|---|---|
 | Organ check, 10 classes | accuracy 0.989 | Internal test images |
-| Liver outline | Dice 0.93 | Same source as the training data, so expect less on other machines |
+| Liver outline | Dice 0.93, and 0.89 on 100 images from another hospital | Expect less on other machines |
 | Fibrosis F2 or higher, against FibroScan | AUROC 0.72 (95% CI 0.69 to 0.79) | Cross-validated, 730 exams from 528 patients. A simple texture baseline reaches 0.69 |
-| Focal lesion detection | recall 0.61, mAP50 0.68 | Validation set used to pick the model, so likely optimistic |
-| Liver fat | not measured | The grade on screen is experimental |
+| Focal lesions, any or none | flags 89% of images with a lesion and leaves 77% of the others clear, AUROC 0.92 | 2,500 test images scored once. No patient IDs, so a patient may also be in the training data |
+| Focal lesions at another hospital | 86% and 68%, AUROC 0.87 | 735 public images. A quarter of benign lesions were called HCC or CCA |
+| Locating HCC and CCA | 65% and 64% | Below the goal of 80% |
+| Liver fat, yes or no | AUROC 0.85 (95% CI 0.71 to 0.95) | Experimental. Cross-validated on 55 biopsied patients in Poland. On one other scanner it reached 0.74 and called more than half of the livers without fat fatty |
 
 ## Limits
 
