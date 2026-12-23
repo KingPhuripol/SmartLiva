@@ -5,7 +5,7 @@ python-multipart>=0.0.9
 pillow>=10.0.0
 numpy>=1.24.0
 opencv-python-headless>=4.8.0
-onnxruntime>=1.18.0
+onnxruntime==1.23.2  # pinned: 1.24 and later change the lesion scores
 pytest>=8.0.0
 pydicom>=2.4.0
 httpx>=0.27.0

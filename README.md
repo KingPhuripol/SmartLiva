@@ -35,7 +35,7 @@ Liver stiffness is usually measured with a dedicated device such as FibroScan. A
 
 ## Run it
 
-Needs Python 3.10 or later and Node 22 or later. No graphics card is needed.
+Needs Python 3.10 to 3.13 and Node 22 or later. No graphics card is needed.
 
 The models (about 270 MB) are on Hugging Face at [Nano2527/SmartLiva](https://huggingface.co/Nano2527/SmartLiva). Request access on that page and wait for approval. Then get the code, sign in once and start the app:
 

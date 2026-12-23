@@ -67,3 +67,5 @@ A point score from history and blood results. It is not trained, and it does not
 ## Conversion
 
 The organ gate, outline and fibrosis models were converted from PyTorch to ONNX with 16-bit weights. On 150 scans the gate gave the same answer every time, the outlines matched (lowest Dice 0.990), and the fibrosis risk group was the same in 146 of 147.
+
+The lesion model uses 8-bit weights, so its scores depend on the ONNX Runtime version and the processor. `requirements.txt` pins version 1.23.2. On eight sample scans, 1.24 and later changed the top score by up to 0.16, and with 1.23.2 an Intel build differed from an Apple one by up to 0.06. A score close to the cut-off (0.153) can therefore fall on either side of it. In the drawn sample with a lesion, the Apple build marks the area (0.17) and the Intel build does not (0.14). The version used for the locked test was not recorded.
